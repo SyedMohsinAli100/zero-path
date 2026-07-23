@@ -600,10 +600,10 @@ function updateAndDrawBalloon() {
   let turnMult = (isBoosting) ? 4.0 : 1.0;
 
   // Rotation
-  if (keyIsDown(65) || keyIsDown(LEFT_ARROW)) { // A
+  if (keyIsDown(65) || keyIsDown(LEFT_ARROW) || mobileLeft) { // A
     rocketAngularVel -= 0.006 * turnMult * timeScale;
   }
-  if (keyIsDown(68) || keyIsDown(RIGHT_ARROW)) { // D
+  if (keyIsDown(68) || keyIsDown(RIGHT_ARROW) || mobileRight) { // D
     rocketAngularVel += 0.006 * turnMult * timeScale;
   }
 
@@ -612,7 +612,7 @@ function updateAndDrawBalloon() {
   rocketAngle += rocketAngularVel * timeScale;
 
   // Thrust
-  if (keyIsDown(87) || keyIsDown(UP_ARROW)) { // W
+  if (keyIsDown(87) || keyIsDown(UP_ARROW) || mobileThrust) { // W
     let force = p5.Vector.fromAngle(rocketAngle);
     
     let thrustPower = 0.5;
@@ -624,7 +624,7 @@ function updateAndDrawBalloon() {
   }
 
   // Backward
-  if (keyIsDown(83) || keyIsDown(DOWN_ARROW)) { // S
+  if (keyIsDown(83) || keyIsDown(DOWN_ARROW) || mobileBack) { // S
     let force = p5.Vector.fromAngle(rocketAngle);
     force.mult(-0.2);
     rocketVel.add(p5.Vector.mult(force, timeScale));
@@ -1426,7 +1426,7 @@ function drawClickStars() {
 
 function gameKeyPressed() {
   if (key === "g" || key === "G") {
-    if (millis() >= invincibleEndTime) fireBullet();
+    triggerShootInput();
   }
 
   if (key === "d" || key === "D") {
@@ -1440,24 +1440,42 @@ function gameKeyPressed() {
   }
 
   if (key === "h" || key === "H") {
-    if (!isShieldActive && millis() > shieldCooldownEnd && millis() > shieldOverloadEndTime) {
-      isShieldActive = true;
-      shieldStartTime = millis();
-      shieldEndTime = millis() + 1000; // 1 second duration
-      shieldCooldownEnd = millis() + 1500; // 1s duration + 0.5s cooldown
-
-      shieldSound.setVolume(0.5);
-      shieldSound.play();
-    }
+    triggerShieldInput();
   }
 
   if (key === "r" || key === "R") {
-    if (abilityEnergy > 30 && millis() > laserCooldownEnd && !laserActive && !isChargingLaser && !heldEnemy && !heldMissile) {
-      isChargingLaser = true;
-      chargeStartTime = millis();
-      chargeSound.setVolume(0.5);
-      chargeSound.loop();
-    }
+    triggerLaserInput();
+  }
+}
+
+// ==============================
+// SHARED INPUT ACTIONS
+// (Used by both keyboard handlers above and the on-screen
+// touch controls in controls.js)
+// ==============================
+
+function triggerShootInput() {
+  if (millis() >= invincibleEndTime) fireBullet();
+}
+
+function triggerShieldInput() {
+  if (!isShieldActive && millis() > shieldCooldownEnd && millis() > shieldOverloadEndTime) {
+    isShieldActive = true;
+    shieldStartTime = millis();
+    shieldEndTime = millis() + 1000; // 1 second duration
+    shieldCooldownEnd = millis() + 1500; // 1s duration + 0.5s cooldown
+
+    shieldSound.setVolume(0.5);
+    shieldSound.play();
+  }
+}
+
+function triggerLaserInput() {
+  if (abilityEnergy > 30 && millis() > laserCooldownEnd && !laserActive && !isChargingLaser && !heldEnemy && !heldMissile) {
+    isChargingLaser = true;
+    chargeStartTime = millis();
+    chargeSound.setVolume(0.5);
+    chargeSound.loop();
   }
 }
 
@@ -1493,7 +1511,7 @@ function updateBoostParticles() {
     lifeStart = 255;
     decay = 15;
     r = 100; g = 220; b = 255;
-  } else if (keyIsDown(87) || keyIsDown(UP_ARROW)) {
+  } else if (keyIsDown(87) || keyIsDown(UP_ARROW) || mobileThrust) {
     count = 2;
     speedMin = 2; speedMax = 5;
     sizeMin = 3; sizeMax = 7;

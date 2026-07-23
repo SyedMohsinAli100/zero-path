@@ -275,6 +275,10 @@ function mouseReleased() {
 // =========================================================
 
 function draw() {
+  if (typeof updateMobileControlsVisibility === "function") {
+    updateMobileControlsVisibility(gameState === "game" && !isPaused);
+  }
+
   if (gameState === "menu") {
     if (thrusterSound.isPlaying()) thrusterSound.stop();
     if (laserSound.isPlaying()) laserSound.stop();
@@ -302,7 +306,7 @@ function draw() {
     let boostActive = isBoosting && boostEnergy > 0;
 
     // Thruster sound logic
-    let isThrusting = keyIsDown(87) || keyIsDown(UP_ARROW) || boostActive;
+    let isThrusting = keyIsDown(87) || keyIsDown(UP_ARROW) || boostActive || mobileThrust;
 
     if (isThrusting) {
       if (!thrusterSound.isPlaying()) {
