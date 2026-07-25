@@ -355,11 +355,6 @@ function draw() {
       }
     }
 
-    // Camera follow logic
-    if (rocketPos && camPos) {
-      camPos.y = lerp(camPos.y, rocketPos.y, 0.1);
-    }
-
     drawGame();
 
     // Restore original gif

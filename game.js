@@ -252,13 +252,30 @@ function drawGame() {
 
   drawSkyStars();
 
-  // Time Dilation & Zoom Logic (Near Miss)
+  // Time Dilation & Zoom Logic (Near Miss overrides speed-based FOV while active)
   if (millis() > nearMissResetTime) {
     targetTimeScale = 1.0;
-    targetZoomScale = 1.0;
+
+    // Dynamic FOV: zoom out at high speed so you can see what's ahead,
+    // smoothly zoom back in as you slow down. Suppressed near the base/floor
+    // so the ground area never feels distant, and pushed further out while
+    // the boost (blue blaster) is active.
+    let speedMag = (rocketVel) ? rocketVel.mag() : 0;
+    let baseZoomAmount = constrain(map(speedMag, 3, 11, 1.0, 0.8), 0.8, 1.0);
+
+    let baseZoneAlt = 350 * uiScaleY; // near-ground buffer, no zoom-out here
+    let nearBaseT = constrain(map(altitude, 0, baseZoneAlt, 0, 1), 0, 1);
+    // nearBaseT: 0 right at the ground (force zoom = 1.0), 1 once clear of the base zone
+    let speedZoom = lerp(1.0, baseZoomAmount, nearBaseT);
+
+    if (isBoosting) {
+      speedZoom = constrain(speedZoom - 0.08, 0.68, 1.0);
+    }
+
+    targetZoomScale = speedZoom;
   }
   timeScale = lerp(timeScale, targetTimeScale, 0.1);
-  zoomScale = lerp(zoomScale, targetZoomScale, 0.1);
+  zoomScale = lerp(zoomScale, targetZoomScale, 0.06);
 
   // World Camera Transform
   push();
@@ -667,8 +684,11 @@ function updateAndDrawBalloon() {
 
   } // End isCinematic check
 
-  // Camera Follow
-  camPos.y = lerp(camPos.y, rocketPos.y, 0.05);
+  // Camera Follow — catches up faster when climbing/falling quickly so the
+  // rocket doesn't drift toward the edge of the screen at high vertical speed.
+  let vertSpeed = abs(rocketVel.y);
+  let camLerpRate = constrain(map(vertSpeed, 0, 9, 0.05, 0.2), 0.05, 0.2);
+  camPos.y = lerp(camPos.y, rocketPos.y, camLerpRate);
   camPos.y = min(camPos.y, height / 2);
 
   // Upper world boundary (max altitude)
@@ -1257,21 +1277,30 @@ function drawWorldElements() {
   image(sunImg, camPos.x, height - 200 * uiScaleY, 400 * uiScaleX, 400 * uiScaleY);
   pop();
 
-  // Clouds
-  image(cloudImg, cloudX1, 30 * uiScaleY, width, 400 * uiScaleY);
-  image(cloudImg, cloudX2, 30 * uiScaleY, width, 400 * uiScaleY);
+  // Clouds — widened + wrap points extended by the same edge margin used
+  // below for city/floor, so zoom-out never reveals a gap between tiles.
+  const CLOUD_MIN_ZOOM = 0.68;
+  let cloudMargin = (width * (1 / CLOUD_MIN_ZOOM - 1)) / 2;
+  let cloudW = width + cloudMargin * 2;
+  image(cloudImg, cloudX1, 30 * uiScaleY, cloudW, 400 * uiScaleY);
+  image(cloudImg, cloudX2, 30 * uiScaleY, cloudW, 400 * uiScaleY);
 
   cloudX1 -= scrollSpeed;
   cloudX2 -= scrollSpeed;
 
-  if (cloudX1 < -width) cloudX1 = width;
-  if (cloudX2 < -width) cloudX2 = width;
+  if (cloudX1 < -cloudW) cloudX1 = cloudW;
+  if (cloudX2 < -cloudW) cloudX2 = cloudW;
 
-  // City
-  image(cityImg, 0, height - cityImg.height * uiScaleY, width, cityImg.height * uiScaleY);
+  // City & Floor — drawn wider than the canvas so zooming out (dynamic FOV)
+  // never reveals empty space past their edges. MIN_ZOOM must match the
+  // lowest value zoomScale/targetZoomScale can ever reach.
+  const MIN_ZOOM = 0.68;
+  let edgeMargin = (width * (1 / MIN_ZOOM - 1)) / 2;
+
+  image(cityImg, -edgeMargin, height - cityImg.height * uiScaleY, width + edgeMargin * 2, cityImg.height * uiScaleY);
 
   // Floor
-  image(floorBuffer, 0, height - 35 * uiScaleY);
+  image(floorBuffer, -edgeMargin, height - 35 * uiScaleY, width + edgeMargin * 2, floorBuffer.height);
 }
 
 function updateDust() {
