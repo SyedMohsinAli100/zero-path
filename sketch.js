@@ -149,56 +149,69 @@ let uiScaleY = 1;
 // PRELOAD() — LOAD ASSETS
 // =========================================================
 
+// ---- Loading screen progress tracking ----
+let _assetsTotal = 39; // total loadImage/loadSound calls below (font counted separately in setup)
+let _assetsLoaded = 0;
+
+function _trackLoad() {
+  _assetsLoaded++;
+  let pct = Math.min(100, Math.round((_assetsLoaded / _assetsTotal) * 100));
+  let fill = document.getElementById("loadingBarFill");
+  let label = document.getElementById("loadingPercent");
+  if (fill) fill.style.width = pct + "%";
+  if (label) label.textContent = pct + "%";
+}
+
 function preload() {
   soundFormats("mp3");
 
-  dingSound = loadSound("assets/ding.mp3");
+  dingSound = loadSound("assets/ding.mp3", _trackLoad);
 
   // images
-  cityImg = loadImage("assets/buildings.png");
-  cloudImg = loadImage("assets/cloud.png");
-  logoImg = loadImage("assets/logo.png");
-  sunImg = loadImage("assets/sun.png");
-  playBtnImg = loadImage("assets/play_button.png");
-  rocketImg = loadImage("assets/rocket.png");
-  rocketGif = loadImage("assets/rocket.gif");
-  rocketBoostGif = loadImage("assets/rocket boost.gif");
-  enemyGif = loadImage("assets/enemy.gif");
-  blastGif = loadImage("assets/blast.gif");
-  bossImg = loadImage("assets/boss.png");
-  missileImg = loadImage("assets/missile.png");
-  resumeBtnImg = loadImage("assets/resume.png");
-  gameOverImg = loadImage("assets/game_over.png");
-  asteroidImg = loadImage("assets/asteroid.png");
+  cityImg = loadImage("assets/buildings.png", _trackLoad);
+  cloudImg = loadImage("assets/cloud.png", _trackLoad);
+  logoImg = loadImage("assets/logo.png", _trackLoad);
+  sunImg = loadImage("assets/sun.png", _trackLoad);
+  playBtnImg = loadImage("assets/play_button.png", _trackLoad);
+  rocketImg = loadImage("assets/rocket.png", _trackLoad);
+  rocketGif = loadImage("assets/rocket.gif", _trackLoad);
+  rocketBoostGif = loadImage("assets/rocket boost.gif", _trackLoad);
+  enemyGif = loadImage("assets/enemy.gif", _trackLoad);
+  blastGif = loadImage("assets/blast.gif", _trackLoad);
+  bossImg = loadImage("assets/boss.png", _trackLoad);
+  missileImg = loadImage("assets/missile.png", _trackLoad);
+  resumeBtnImg = loadImage("assets/resume.png", _trackLoad);
+  gameOverImg = loadImage("assets/game_over.png", _trackLoad);
+  asteroidImg = loadImage("assets/asteroid.png", _trackLoad);
 
   // Space Background Assets (Planets & Deep Space)
-  marsImg = loadImage("assets/Mars.png");
-  jupiterImg = loadImage("assets/Jupiter.png");
-  saturnImg = loadImage("assets/Saturn.png");
-  neptuneImg = loadImage("assets/Neptune.png");
-  galaxyImg = loadImage("assets/Galaxy.png");
-  blackholeImg = loadImage("assets/Black hole.png");
+  marsImg = loadImage("assets/Mars.png", _trackLoad);
+  jupiterImg = loadImage("assets/Jupiter.png", _trackLoad);
+  saturnImg = loadImage("assets/Saturn.png", _trackLoad);
+  neptuneImg = loadImage("assets/Neptune.png", _trackLoad);
+  galaxyImg = loadImage("assets/Galaxy.png", _trackLoad);
+  blackholeImg = loadImage("assets/Black hole.png", _trackLoad);
 
   // planes
-  planeLeftImg = loadImage("assets/plane_left.png");
-  planeRightImg = loadImage("assets/plane_right.png");
+  planeLeftImg = loadImage("assets/plane_left.png", _trackLoad);
+  planeRightImg = loadImage("assets/plane_right.png", _trackLoad);
 
   // SOUNDS
-  bgMusic = loadSound("assets/bg_music.mp3");
-  bossMusic = loadSound("assets/Final Boss.mp3");
-  windSound = loadSound("assets/wind.mp3");
-  thrusterSound = loadSound("assets/thruster.mp3");
-  shootSound = loadSound("assets/shoot.mp3");
-  hitSound = loadSound("assets/hit.mp3");
-  explosionSound = loadSound("assets/explosion.mp3");
-  laserSound = loadSound("assets/Lazer.mp3");
-  chargeSound = loadSound("assets/Charge.mp3");
-  shieldSound = loadSound("assets/shield.mp3");
-  damageSound = loadSound("assets/damage.mp3");
-  fieldSound = loadSound("assets/field.mp3");
-  fireworkSound = loadSound("assets/firework.mp3");
-  electricSound = loadSound("assets/electric.mp3");
-  boomSound = loadSound("assets/boom.mp3");
+  bgMusic = loadSound("assets/bg_music.mp3", _trackLoad);
+  bossMusic = loadSound("assets/Final Boss.mp3", _trackLoad);
+  windSound = loadSound("assets/wind.mp3", _trackLoad);
+  thrusterSound = loadSound("assets/thruster.mp3", _trackLoad);
+  shootSound = loadSound("assets/shoot.mp3", _trackLoad);
+  hitSound = loadSound("assets/hit.mp3", _trackLoad);
+  explosionSound = loadSound("assets/explosion.mp3", _trackLoad);
+  laserSound = loadSound("assets/Lazer.mp3", _trackLoad);
+  chargeSound = loadSound("assets/Charge.mp3", _trackLoad);
+  shieldSound = loadSound("assets/shield.mp3", _trackLoad);
+  damageSound = loadSound("assets/damage.mp3", _trackLoad);
+  fieldSound = loadSound("assets/field.mp3", _trackLoad);
+  fireworkSound = loadSound("assets/firework.mp3", _trackLoad);
+  electricSound = loadSound("assets/electric.mp3", _trackLoad);
+  boomSound = loadSound("assets/boom.mp3", _trackLoad);
 }
 
 // SETUP() — MAIN INITIALIZATION
@@ -223,6 +236,18 @@ function setup() {
   initGame();
 
   userStartAudio();
+
+  let loadingScreen = document.getElementById("loadingScreen");
+  if (loadingScreen) {
+    let fill = document.getElementById("loadingBarFill");
+    let label = document.getElementById("loadingPercent");
+    if (fill) fill.style.width = "100%";
+    if (label) label.textContent = "100%";
+    setTimeout(() => {
+      loadingScreen.classList.add("hidden");
+      setTimeout(() => loadingScreen.remove(), 450);
+    }, 150);
+  }
 }
 
 function windowResized() {
